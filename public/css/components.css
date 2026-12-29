@@ -1,0 +1,11 @@
+.home-card > img {
+    display: block;
+    width: 100%;
+    height: clamp(100px, 16vw, 180px);
+    object-fit: cover;
+    background: #dfe6eb;
+}
+
+.home-card .card-address {
+    color: #333;
+}

@@ -41,28 +41,14 @@ CREATE TABLE departure (
 CREATE TABLE users (
     id INT AUTO_INCREMENT PRIMARY KEY,
     fullname VARCHAR(100) NOT NULL,
-    email VARCHAR(190) NOT NULL UNIQUE,
-    phone_number VARCHAR(20),
+    email VARCHAR(190) UNIQUE,
+    phone_number VARCHAR(20) UNIQUE,
     password_hash VARCHAR(255) NOT NULL,
     role VARCHAR(20) NOT NULL DEFAULT 'customer',
     created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
--- 5. Bảng đặt tour
-CREATE TABLE booking (
-    id INT AUTO_INCREMENT PRIMARY KEY,
-    user_id INT NOT NULL,
-    departure_id INT NOT NULL,
-    quantity INT NOT NULL,
-    total_amount DECIMAL(12, 0) NOT NULL,
-    note TEXT,
-    status VARCHAR(20) NOT NULL DEFAULT 'pending',
-    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    FOREIGN KEY (user_id) REFERENCES users(id),
-    FOREIGN KEY (departure_id) REFERENCES departure(id)
-);
-
--- 6. Bảng lịch trình tour
+-- 5. Bảng lịch trình tour
 CREATE TABLE itinerary (
     id INT AUTO_INCREMENT PRIMARY KEY,
     tour_id INT NOT NULL,

@@ -1,0 +1,123 @@
+.auth-popup {
+    width: min(420px, calc(100% - 28px));
+    max-height: min(88vh, 620px);
+    padding: 32px 30px 24px;
+    overflow-y: auto;
+    border: 1px solid #e2e8e1;
+    border-radius: 16px;
+    color: #26352f;
+    background: #fff;
+    box-shadow: 0 18px 42px rgba(30, 45, 38, .22);
+}
+
+.auth-popup::backdrop {
+    background: rgba(36, 43, 47, .48);
+}
+
+.auth-popup h2 {
+    margin: 0 30px 18px;
+    color: #25323b;
+    font-size: 1.45rem;
+    font-weight: 700;
+    text-align: center;
+}
+
+.auth-popup .account-eyebrow {
+    display: none;
+}
+
+.auth-popup-success {
+    margin: 0 0 14px;
+    padding: 9px 11px;
+    border-radius: 6px;
+    color: #245338;
+    background: #e6f4e9;
+    font-size: .95rem;
+}
+
+.auth-popup-error {
+    margin: 0 0 14px;
+    padding: 10px 12px;
+    border-radius: 8px;
+    color: #8b2d24;
+    background: #fff0ed;
+    font-size: .92rem;
+}
+
+.auth-contact-note {
+    margin: 0;
+    color: #59635b;
+    font-size: .9rem;
+}
+
+.auth-popup-close {
+    position: absolute;
+    top: 16px;
+    right: 18px;
+    width: 36px;
+    height: 36px;
+    border: 0;
+    border-radius: 50%;
+    background: #f0f3ef;
+    color: #334438;
+    font-size: 1.5rem;
+    cursor: pointer;
+}
+
+.auth-popup-form {
+    display: grid;
+    gap: 7px;
+}
+
+.auth-popup-form[hidden] {
+    display: none;
+}
+
+.auth-popup-form label {
+    display: grid;
+    gap: 3px;
+    color: #35414a;
+    font-size: .9rem;
+    font-weight: 700;
+}
+
+.auth-popup-form input {
+    min-height: 42px;
+    padding: 8px 11px;
+    color: #26352f;
+    font-size: .95rem;
+}
+
+.auth-popup-submit {
+    --bs-btn-bg: #2f6b4f;
+    --bs-btn-border-color: #2f6b4f;
+    --bs-btn-hover-bg: #24543d;
+    --bs-btn-hover-border-color: #24543d;
+    width: 100%;
+    margin-top: 3px;
+    padding: 9px 14px;
+    font-size: .98rem;
+    font-weight: 700;
+}
+
+.auth-popup-switch {
+    margin: 1px 0 0;
+    color: #59636a;
+    font-size: .92rem;
+    text-align: center;
+}
+
+.auth-popup-switch a {
+    padding: 0;
+    color: #246746;
+    font: inherit;
+    font-weight: 700;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+}
+
+.auth-popup-switch a:hover,
+.auth-popup-switch a:focus-visible {
+    color: #174a31;
+}
+

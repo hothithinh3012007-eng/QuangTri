@@ -1,0 +1,196 @@
+.tour-section {
+    margin: 10px 0 24px;
+}
+
+.tour-page-title {
+    margin: 0 0 12px;
+    text-align: center;
+    font-size: 22px;
+}
+
+.tour-card .card-body {
+    padding-top: 6px;
+    padding-bottom: 10px;
+}
+
+.tour-card .tour-date {
+    color: #333;
+}
+
+.tour-card .tour-price {
+    margin-top: 4px;
+    color: #b83232;
+    font-weight: bold;
+}
+
+.tour-detail-page {
+    padding: 36px 0 72px;
+    background: #f7f8f6;
+}
+
+.tour-detail-container {
+    max-width: 1120px;
+}
+
+.tour-back-link {
+    display: inline-block;
+    margin-bottom: 20px;
+    color: #315f48;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.tour-detail-hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1.05fr) minmax(300px, .95fr);
+    gap: 34px;
+    align-items: center;
+}
+
+.tour-detail-image {
+    width: 100%;
+    min-height: 360px;
+    max-height: 520px;
+    object-fit: cover;
+    border-radius: 18px;
+}
+
+.tour-detail-summary,
+.tour-detail-section {
+    padding: 28px;
+    background: #fff;
+    border: 1px solid #e6e9e4;
+    border-radius: 18px;
+}
+
+.tour-detail-location,
+.tour-itinerary-time {
+    color: #557b62;
+    font-weight: 700;
+}
+
+.tour-detail-summary h1 {
+    margin: 8px 0 12px;
+    color: #203c2c;
+    font-size: clamp(2rem, 4vw, 3rem);
+}
+
+.tour-detail-duration {
+    color: #555;
+    font-weight: 600;
+}
+
+.tour-detail-description,
+.tour-detail-services p {
+    line-height: 1.75;
+    color: #444;
+}
+
+.tour-detail-services {
+    margin-top: 24px;
+    padding-top: 18px;
+    border-top: 1px solid #e6e9e4;
+}
+
+.tour-detail-services h2,
+.tour-detail-section h2 {
+    margin: 0 0 18px;
+    color: #203c2c;
+    font-size: 1.45rem;
+}
+
+.tour-detail-section {
+    margin-top: 28px;
+}
+
+.tour-detail-empty {
+    margin: 0;
+    color: #666;
+}
+
+.tour-departure-list {
+    display: grid;
+    gap: 12px;
+}
+
+.tour-departure-card {
+    display: flex;
+    justify-content: space-between;
+    gap: 20px;
+    padding: 16px 18px;
+    background: #f7f8f6;
+    border-radius: 12px;
+}
+
+.tour-departure-card div {
+    display: grid;
+    gap: 5px;
+}
+
+.tour-departure-card strong {
+    color: #244b35;
+}
+
+.tour-departure-card span {
+    color: #606760;
+}
+
+.tour-departure-meta {
+    text-align: right;
+}
+
+.tour-itinerary-list {
+    display: grid;
+    gap: 16px;
+    margin: 0;
+    padding-left: 22px;
+}
+
+.tour-itinerary-item {
+    padding: 4px 0 4px 8px;
+}
+
+.tour-itinerary-item h3 {
+    margin: 4px 0 6px;
+    font-size: 1.1rem;
+}
+
+.tour-itinerary-item p:last-child {
+    margin-bottom: 0;
+    color: #565d57;
+    line-height: 1.65;
+}
+
+.tour-back-link:hover {
+    text-decoration: underline;
+}
+
+.tour-filter-form {
+    margin: 22px 0 28px;
+    padding: 18px;
+    background: #fff;
+    border: 1px solid #e6e9e4;
+    border-radius: 14px;
+}
+
+.tour-filter-form .form-label {
+    margin-bottom: 6px;
+    color: #35453a;
+    font-weight: 700;
+}
+
+.tour-filter-form .btn-success {
+    --bs-btn-bg: #315f48;
+    --bs-btn-border-color: #315f48;
+    --bs-btn-hover-bg: #244b35;
+    --bs-btn-hover-border-color: #244b35;
+    font-weight: 700;
+}
+
+.tour-filter-form .btn-outline-secondary {
+    white-space: nowrap;
+}
+
+.tour-filter-form .btn-success:hover {
+    background: #244b35;
+}

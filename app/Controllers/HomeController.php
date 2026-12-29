@@ -1,31 +1,48 @@
 <?php
-declare(strict_types=1);
 
 class HomeController
 {
-    public function index(): void
+    public function index()
     {
+        // Lấy tất cả dữ liệu tour từ Model
         $tourModel = new Tour();
-        $searchInput = $_GET['q'] ?? '';
-        $searchQuery = is_string($searchInput) ? trim($searchInput) : '';
-        $featuredTours = $searchQuery === '' ? $tourModel->getFeatured() : [];
-        $searchResults = $searchQuery !== '' ? $tourModel->search($searchQuery) : [];
+        $tours = $tourModel->getAllTours();
 
+        $searchQuery = trim($_GET['q'] ?? '');
+        if ($searchQuery !== '') {
+            $tours = array_filter($tours, function ($tour) use ($searchQuery) {
+                return stripos($tour['tour_name'], $searchQuery) !== false
+                    || stripos($tour['location'], $searchQuery) !== false;
+            });
+            $tours = array_values($tours);
+        }
+
+        // Ba dữ liệu đầu dùng cho mục địa điểm
+        $featuredLocations = array_slice($tours, 0, 3);
+
+        // Gửi danh sách tour sang trang chủ
+        $featuredTours = array_slice($tours, 3, 3);
+
+        // Gửi dữ liệu sang giao diện trang chủ
         render('home/index', [
             'title' => 'Trang chủ',
             'activePage' => 'home',
-            'featuredTours' => $featuredTours,
             'searchQuery' => $searchQuery,
-            'searchResults' => $searchResults,
+            'slides' => array_slice($tours, 0, 3),
+            'featuredLocations' => $featuredLocations,
+            'featuredTours' => $featuredTours,
         ]);
     }
 
-    public function locations(): void
+    public function locations()
     {
+        $tourModel = new Tour();
+        $tours = $tourModel->getAllTours();
+
         render('locations/index', [
-            'title' => 'Địa điểm nổi bật',
+            'title' => 'Địa điểm du lịch',
             'activePage' => 'locations',
-            'searchQuery' => '',
+            'featuredLocations' => $tours,
         ]);
     }
 }

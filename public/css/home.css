@@ -1,0 +1,74 @@
+/* Slide ảnh đầu trang */
+.home-banner {
+    position: relative;
+    height: clamp(260px, 38vw, 440px);
+    margin: 12px 0 10px;
+    overflow: hidden;
+    border-radius: 7px;
+    background: #d8d8d8;
+}
+
+.home-banner img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center 48%;
+    opacity: 0;
+    transition: opacity .7s ease;
+}
+
+.home-banner img.active {
+    opacity: 1;
+}
+
+.banner-dots {
+    position: absolute;
+    right: 0;
+    bottom: 6px;
+    left: 0;
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+}
+
+.slide-dot {
+    width: 24px;
+    height: 3px;
+    padding: 0;
+    border: 0;
+    background: #aaa;
+    cursor: pointer;
+}
+
+.slide-dot.active {
+    background: #fff;
+}
+
+/* Tiêu đề các nhóm tour */
+.home-section {
+    margin: 9px 0 13px;
+}
+
+.home-section-heading {
+    min-height: 25px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 6px;
+}
+
+.home-section-heading h1,
+.home-section-heading h2 {
+    margin: 0;
+    font-size: 18px;
+}
+
+.small-button {
+    padding: 4px 11px;
+    border-radius: 4px;
+    color: #222;
+    background: #e8edef;
+    font-size: 11px;
+}

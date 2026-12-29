@@ -1,90 +1,121 @@
 <?php
-declare(strict_types=1);
 
 class Tour
 {
-    private PDO $db;
-
-    public function __construct()
+    public function getById(int $id): ?array
     {
-        $this->db = Database::connection();
+        $statement = Database::connection()->prepare('SELECT * FROM tour WHERE id = :id');
+        $statement->execute(['id' => $id]);
+        $tour = $statement->fetch(PDO::FETCH_ASSOC);
+
+        return $tour ?: null;
     }
 
-    public function getFeatured(): array
+    public function getDepartures(int $tourId): array
     {
-        $sql = "
-            SELECT 
-                t.tour_name,
-                t.location,
-                CASE t.tour_name
-                    WHEN 'Thành cổ Quảng Trị' THEN 'images/du-lich-thanh-co-quang-tri-noi-mau-xuong-hoa-vao-dat-me-phan-van-travel-2.webp'
-                    WHEN 'Địa đạo Vịnh Mốc' THEN 'images/images.jpg'
-                    WHEN 'Cầu Hiền Lương - Sông Bến Hải' THEN 'images/du-lich-thanh-co-quang-tri-noi-mau-xuong-hoa-vao-dat-me-phan-van-travel-2.webp'
-                    ELSE t.image
-                END AS image,
-                MIN(d.price) AS price
-            FROM tour t
-            LEFT JOIN departure d ON d.tour_id = t.id AND d.status = 'open'
-            GROUP BY t.id
-            ORDER BY t.id ASC
-            LIMIT 3
-        ";
-        return $this->db->query($sql)->fetchAll();
+        $statement = Database::connection()->prepare(
+            "SELECT * FROM departure WHERE tour_id = :tour_id AND status = 'open' AND departure_date >= CURDATE() ORDER BY departure_date"
+        );
+        $statement->execute(['tour_id' => $tourId]);
+
+        return $statement->fetchAll(PDO::FETCH_ASSOC);
     }
 
-    public function getByCategory(int $categoryId, int $limit = 3): array
+    public function getItinerary(int $tourId): array
     {
-        $sql = "
-            SELECT 
-                t.id,
-                t.tour_name,
-                t.location,
-                t.image,
-                t.description,
-                MIN(d.price) AS price
-            FROM tour t
-            LEFT JOIN departure d ON d.tour_id = t.id AND d.status = 'open'
-            WHERE t.category_id = :category_id
-            GROUP BY t.id
-            ORDER BY t.id ASC
-            LIMIT :limit
-        ";
-        $statement = $this->db->prepare($sql);
-        $statement->bindValue(':category_id', $categoryId, PDO::PARAM_INT);
-        $statement->bindValue(':limit', $limit, PDO::PARAM_INT);
-        $statement->execute();
+        $statement = Database::connection()->prepare(
+            'SELECT * FROM itinerary WHERE tour_id = :tour_id ORDER BY day_number, id'
+        );
+        $statement->execute(['tour_id' => $tourId]);
 
-        return $statement->fetchAll();
+        return $statement->fetchAll(PDO::FETCH_ASSOC);
     }
 
-    public function search(string $query, int $limit = 12): array
+    public function getAllTours()
     {
-        $sql = "
-            SELECT
-                t.id,
-                t.tour_name,
-                t.location,
-                t.duration,
-                t.image,
-                t.description,
-                MIN(d.price) AS price
-            FROM tour t
-            LEFT JOIN departure d ON d.tour_id = t.id AND d.status = 'open'
-            WHERE t.tour_name LIKE :tour_name
-                OR t.location LIKE :location
-                OR t.description LIKE :description
-            GROUP BY t.id
-            ORDER BY t.id ASC
-            LIMIT :limit
-        ";
-        $statement = $this->db->prepare($sql);
-        $searchTerm = '%' . $query . '%';
-        $statement->bindValue(':tour_name', $searchTerm, PDO::PARAM_STR);
-        $statement->bindValue(':location', $searchTerm, PDO::PARAM_STR);
-        $statement->bindValue(':description', $searchTerm, PDO::PARAM_STR);
-        $statement->bindValue(':limit', $limit, PDO::PARAM_INT);
-        $statement->execute();
+        $db = Database::connection();
+        $tours = $db->query('SELECT * FROM tour ORDER BY id')->fetchAll(PDO::FETCH_ASSOC);
 
-        return $statement->fetchAll();
+        // Thêm lịch khởi hành gần nhất vào từng tour
+        for ($i = 0; $i < count($tours); $i++) {
+            $tourId = $tours[$i]['id'];
+            $statement = $db->prepare(
+                "SELECT departure_date, price FROM departure
+                 WHERE tour_id = :tour_id
+                 AND status = 'open'
+                 AND departure_date >= CURDATE()
+                 ORDER BY departure_date
+                 LIMIT 1"
+            );
+            $statement->execute(['tour_id' => $tourId]);
+            $departure = $statement->fetch(PDO::FETCH_ASSOC);
+
+            $tours[$i]['departure_date'] = $departure['departure_date'] ?? null;
+            $tours[$i]['price'] = $departure['price'] ?? null;
+        }
+
+        return $tours;
     }
+
+    public function getToursWithDeparture(array $filters = []): array
+    {
+        $db = Database::connection();
+        $search = trim((string) ($filters['q'] ?? ''));
+        $location = trim((string) ($filters['location'] ?? ''));
+        $category = trim((string) ($filters['category'] ?? ''));
+
+        // Lấy danh sách tour từ bảng tour
+        $tours = $db->query('SELECT * FROM tour ORDER BY id')->fetchAll(PDO::FETCH_ASSOC);
+        $filteredTours = [];
+
+        // Lọc tour theo thông tin người dùng đã nhập
+        foreach ($tours as $tour) {
+            if ($search !== '') {
+                $found = stripos($tour['tour_name'], $search) !== false
+                    || stripos($tour['location'], $search) !== false
+                    || stripos($tour['description'] ?? '', $search) !== false;
+
+                if (!$found) {
+                    continue;
+                }
+            }
+
+            if ($location !== '' && $tour['location'] !== $location) {
+                continue;
+            }
+
+            if ($category !== '' && (string) $tour['category_id'] !== $category) {
+                continue;
+            }
+
+            $filteredTours[] = $tour;
+        }
+
+        // Tìm lịch khởi hành gần nhất của từng tour
+        for ($i = 0; $i < count($filteredTours); $i++) {
+            $statement = $db->prepare(
+                "SELECT departure_date, price FROM departure
+                 WHERE tour_id = :tour_id AND status = 'open'
+                 AND departure_date >= CURDATE()
+                 ORDER BY departure_date LIMIT 1"
+            );
+            $statement->execute(['tour_id' => $filteredTours[$i]['id']]);
+            $departure = $statement->fetch(PDO::FETCH_ASSOC);
+
+            $filteredTours[$i]['departure_date'] = $departure['departure_date'] ?? null;
+            $filteredTours[$i]['price'] = $departure['price'] ?? null;
+        }
+
+        return $filteredTours;
+    }
+
+    public function getFilterOptions(): array
+    {
+        $db = Database::connection();
+        return [
+            'locations' => $db->query('SELECT DISTINCT location FROM tour WHERE location <> \'\' ORDER BY location')->fetchAll(PDO::FETCH_COLUMN),
+            'categories' => $db->query('SELECT id, category_name FROM category ORDER BY category_name')->fetchAll(PDO::FETCH_ASSOC),
+        ];
+    }
+
 }

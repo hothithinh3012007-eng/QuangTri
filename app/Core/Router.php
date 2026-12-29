@@ -26,6 +26,37 @@ class Router
             return;
         }
 
+        if ($method === 'GET' && $requestPath === '/tours') {
+            (new TourController())->index();
+            return;
+        }
+
+        if ($method === 'GET' && preg_match('#^/tours/(\\d+)$#', $requestPath, $matches)) {
+            (new TourController())->show((int) $matches[1]);
+            return;
+        }
+
+        if ($method === 'GET' && $requestPath === '/register') {
+            (new AuthController())->registerForm();
+            return;
+        }
+        if ($method === 'POST' && $requestPath === '/register') {
+            (new AuthController())->register();
+            return;
+        }
+        if ($method === 'GET' && $requestPath === '/login') {
+            (new AuthController())->loginForm();
+            return;
+        }
+        if ($method === 'POST' && $requestPath === '/login') {
+            (new AuthController())->login();
+            return;
+        }
+        if ($method === 'GET' && $requestPath === '/account') {
+            (new AccountController())->index();
+            return;
+        }
+
         http_response_code(404);
         render('errors/404', ['title' => 'Không tìm thấy trang']);
     }

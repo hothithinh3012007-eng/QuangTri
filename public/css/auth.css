@@ -1,0 +1,68 @@
+.auth-page {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(320px, 480px);
+    align-items: center;
+    gap: clamp(32px, 7vw, 96px);
+    padding-top: 64px;
+    padding-bottom: 80px;
+}
+
+.auth-intro {
+    max-width: 510px;
+}
+
+.auth-intro h1 {
+    margin: 0 0 14px;
+    color: #203c2c;
+    font-size: clamp(2rem, 4vw, 3.25rem);
+    line-height: 1.12;
+}
+
+.auth-intro>p:last-child {
+    margin: 0;
+    color: #59635b;
+    font-size: 1.05rem;
+    line-height: 1.75;
+}
+
+.auth-card {
+    width: 100%;
+    max-width: 480px;
+    padding: clamp(22px, 4vw, 36px);
+}
+
+.auth-card h2 {
+    margin: 0 0 22px;
+    color: #203c2c;
+    font-size: 1.65rem;
+}
+
+.auth-card .site-form {
+    gap: 15px;
+}
+
+.auth-card .site-form label {
+    gap: 6px;
+}
+
+.auth-card .site-form small {
+    color: #68736a;
+    font-size: .82rem;
+    font-weight: 400;
+}
+
+.auth-optional {
+    color: #68736a;
+    font-size: .82rem;
+    font-weight: 400;
+}
+
+.auth-card .site-form button {
+    width: 100%;
+    margin-top: 4px;
+}
+
+.auth-card .form-footnote {
+    margin-bottom: 0;
+    text-align: center;
+}

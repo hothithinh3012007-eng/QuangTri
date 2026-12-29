@@ -1,47 +1,82 @@
 <?php
-declare(strict_types=1);
 
-// Chuyển ký tự đặc biệt để chữ không bị hiểu nhầm là mã HTML.
-function e(string $value): string
+// Giúp chữ lấy từ database hiển thị an toàn trong HTML
+function e($text)
 {
-    return htmlspecialchars($value, ENT_QUOTES, 'UTF-8');
+    return htmlspecialchars((string) $text, ENT_QUOTES, 'UTF-8');
 }
 
-// Tạo đường dẫn đến trang trong dự án.
-function url(string $path = ''): string
+// Tạo đường dẫn trong project
+function url($path = '')
 {
-    $folder = rtrim(dirname($_SERVER['SCRIPT_NAME'] ?? '/'), '/');
-    return $folder . '/' . ltrim($path, '/');
+    return '/QuangTriTravel/' . ltrim($path, '/');
 }
 
-// Tạo đường dẫn đến ảnh, CSS hoặc file trong thư mục public.
-function asset(string $path): string
+// Tạo đường dẫn đến CSS, JavaScript hoặc hình ảnh
+function asset($path)
 {
-    return url('/public/' . ltrim($path, '/'));
+    return url('public/' . $path);
 }
 
-// Nạp phần đầu trang, nội dung trang và phần cuối trang.
-function render(string $view, array $data = []): void
+function csrf_token(): string
 {
-    // Chuyển dữ liệu từ controller thành biến để trang sử dụng.
-    $title = $data['title'] ?? '';
-    $searchQuery = $data['searchQuery'] ?? '';
+    if (empty($_SESSION['_csrf_token'])) {
+        $_SESSION['_csrf_token'] = bin2hex(random_bytes(32));
+    }
+
+    return $_SESSION['_csrf_token'];
+}
+
+function csrf_field(): string
+{
+    return '<input type="hidden" name="_csrf_token" value="' . e(csrf_token()) . '">';
+}
+
+function valid_csrf_token(): bool
+{
+    return isset($_SESSION['_csrf_token'], $_POST['_csrf_token'])
+        && hash_equals($_SESSION['_csrf_token'], (string) $_POST['_csrf_token']);
+}
+
+function set_flash(string $type, string $message): void
+{
+    $_SESSION['_flash'] = ['type' => $type, 'message' => $message];
+}
+
+function take_flash(): ?array
+{
+    $flash = $_SESSION['_flash'] ?? null;
+    unset($_SESSION['_flash']);
+
+    return $flash;
+}
+
+// Mở layout, trang nội dung, rồi đóng layout
+function render($view, $data = [])
+{
+    // Lấy dữ liệu Controller gửi qua
+    $title = $data['title'] ?? 'Trang chủ';
     $activePage = $data['activePage'] ?? '';
+    $searchQuery = $data['searchQuery'] ?? '';
+    $slides = $data['slides'] ?? [];
+    $featuredLocations = $data['featuredLocations'] ?? [];
     $featuredTours = $data['featuredTours'] ?? [];
-    $searchResults = $data['searchResults'] ?? [];
+    $tour = $data['tour'] ?? null;
+    $departures = $data['departures'] ?? [];
+    $itinerary = $data['itinerary'] ?? [];
+    $tourFilters = $data['tourFilters'] ?? ['q' => '', 'location' => '', 'category' => ''];
+    $tourFilterOptions = $data['tourFilterOptions'] ?? ['locations' => [], 'categories' => []];
+    $formError = $data['formError'] ?? '';
+    $formData = $data['formData'] ?? [];
+    $currentUser = !empty($_SESSION['user_id'])
+        ? ['id' => (int) $_SESSION['user_id'], 'fullname' => (string) ($_SESSION['fullname'] ?? '')]
+        : null;
+    $flash = take_flash();
+    $authPopupState = $_SESSION['_auth_popup'] ?? [];
+    unset($_SESSION['_auth_popup']);
 
-    $viewPath = ROOT_PATH . '/app/Views/' . $view . '.php';
-
-    if (!is_file($viewPath)) {
-        $viewPath = ROOT_PATH . '/app/Views/' . $view . '.html';
-    }
-
-    if (!is_file($viewPath)) {
-        throw new RuntimeException('View not found: ' . $view);
-    }
-
-    require ROOT_PATH . '/app/Views/layouts/header.php';
-    require $viewPath;
-    require ROOT_PATH . '/app/Views/layouts/footer.php';
+    // Nạp các file giao diện
+    require __DIR__ . '/../Views/layouts/header.php';
+    require __DIR__ . '/../Views/' . $view . '.php';
+    require __DIR__ . '/../Views/layouts/footer.php';
 }
-
